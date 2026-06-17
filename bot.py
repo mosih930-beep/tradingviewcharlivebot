@@ -1,34 +1,33 @@
 import os
 import requests
-from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
 
 TOKEN = os.getenv("BOT_TOKEN")
+CHAT_ID = os.getenv("CHAT_ID")
 
-async def price(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    try:
-        crypto = requests.get(
-            "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd"
-        ).json()
+crypto = requests.get(
+    "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd"
+).json()
 
-        btc = crypto["bitcoin"]["usd"]
-        eth = crypto["ethereum"]["usd"]
+btc = crypto["bitcoin"]["usd"]
+eth = crypto["ethereum"]["usd"]
 
-        msg = f"""
-📊 Live Market
+msg = f"""
+📊 Live Market Update
 
 ₿ Bitcoin: ${btc:,}
 ♦️ Ethereum: ${eth:,}
 
 ⚠️ Gold, Silver and Brent Oil will be added later.
 """
-        await update.message.reply_text(msg)
 
-    except Exception as e:
-        await update.message.reply_text(str(e))
+url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
 
-app = ApplicationBuilder().token(TOKEN).build()
-app.add_handler(CommandHandler("price", price))
+requests.post(
+    url,
+    json={
+        "chat_id": CHAT_ID,
+        "text": msg
+    }
+)
 
-print("Bot started...")
-app.run_polling()
+print("Message sent.")
